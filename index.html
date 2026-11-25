@@ -2354,43 +2354,89 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   transform: scale(1);
 }
 
-  /* ===== 全局滚动条统一美化 (干掉所有丑陋的默认样式) ===== */
-  
-  /* 针对 Chrome / Edge / Safari 内核 */
-  ::-webkit-scrollbar {
-    width: 6px !important;  /* 滚动条宽度 */
-    height: 6px !important; /* 横向滚动条高度 */
+  /* =====================================================================
+     性能优化层（2026-11-25 追加）
+     ---------------------------------------------------------------------
+     页面背景是三个一直在动的光团，凡是压在它上面的 backdrop-filter /
+     filter 动画，浏览器每帧都要重新采样、重新栅格化 —— 这是低端机
+     卡顿、掉帧、发热的根因。下面全部只做"减法"，不改结构、不改交互，
+     要回退时把这一整块删掉即可。
+     ===================================================================== */
+
+  /* 1. 光团：冻结圆角（56px 模糊下本来就看不出那点形变），
+        并只允许 transform / opacity 参与动画，模糊结果可被缓存复用 */
+  .liquid-bg .blob1, .liquid-bg .blob2, .liquid-bg .blob3 { border-radius: 50% !important; }
+  .liquid-bg span { will-change: transform, opacity; }
+  body[data-theme="light"] .liquid-bg span { filter: none !important; }
+
+  /* 2. 关掉压在动画背景上的毛玻璃，改回纯色半透明 */
+  .quote-item, .book-card, .tag-filter-btn, .tag-filter-panel, .top-bar input,
+  .list-add-btn, .shelf-sort-btn, .tb-search-wrap, .tb-topbar::before,
+  .batch-bar, .merge-bar, .share-mask, .guide-overlay, .book-modal-content,
+  .book-modal-list .quote-item {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent !important; /* 轨道完全透明 */
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15) !important; /* 深色模式下的半透明白 */
-    border-radius: 10px !important; /* 圆角滑块 */
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3) !important; /* 鼠标悬停时变亮 */
-  }
-  ::-webkit-scrollbar-button {
-    display: none !important; /* 👈 关键：直接干掉上下两端的丑陋箭头 */
+  /* 晨雾模式下这几个按钮原本用 !important 写了 blur，用同等特异性覆盖 */
+  body[data-theme="light"] .top-bar input,
+  body[data-theme="light"] .modal-content input,
+  body[data-theme="light"] .modal-content textarea,
+  body[data-theme="light"] .book-modal-top-bar input,
+  body[data-theme="light"] .book-modal-top-bar button,
+  body[data-theme="light"] .tag-filter-btn,
+  body[data-theme="light"] .list-add-btn,
+  body[data-theme="light"] .shelf-sort-btn,
+  body[data-theme="light"] .fab-toggle {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
-  /* 晨雾（浅色）模式下的专属适配 */
-  body[data-theme="light"] ::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.15) !important; /* 浅色模式下换成半透明黑 */
-  }
-  body[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.3) !important;
+  /* 3. 失去模糊后，下面有内容会透出来的地方补一点不透明度 */
+  .top-bar input, .list-add-btn, .shelf-sort-btn, .tag-filter-btn { background: rgba(32, 32, 32, 0.62); }
+  .tag-filter-panel { background: rgba(30, 30, 30, 0.94); }
+  .tb-search-wrap { background: rgba(30, 30, 30, 0.82); }
+  .tb-topbar::before { background: rgba(26, 26, 26, 0.62); }
+  body[data-theme="light"] .tb-topbar::before { background: rgba(249, 249, 247, 0.72); }
+  .batch-bar, .merge-bar { background: rgba(30, 30, 30, 0.94); }
+  body[data-theme="light"] .batch-bar,
+  body[data-theme="light"] .merge-bar { background: rgba(252, 252, 250, 0.95); }
+  .share-mask { background: rgba(10, 10, 10, 0.93); }
+  .guide-overlay { background: rgba(8, 8, 8, 0.86); }
+  .book-modal-content { background: rgba(24, 24, 24, 0.94) !important; }
+  body[data-theme="light"] .book-modal-content { background: rgba(252, 252, 250, 0.96) !important; }
+
+  /* 4. 条目很多时不再逐个播放入场动画（400 条 = 400 个并发动画） */
+  .bulk-in .quote-item, .bulk-in .book-card { animation: none !important; }
+
+  /* 5. 切到后台 / 锁屏时暂停动画，省电也省 GPU */
+  body.app-hidden .liquid-bg span,
+  body.app-hidden .splash-hint,
+  body.app-hidden .left-arrow,
+  body.app-hidden .right-arrow { animation-play-state: paused !important; }
+
+  /* 6. 尊重系统"减弱动态效果" */
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-bg span, .splash-hint, .left-arrow, .right-arrow, .guide-center-pulse {
+      animation: none !important;
+    }
   }
 
-  /* 针对 Firefox 浏览器的兼容 */
-  * {
-    scrollbar-width: thin; /* 变细 */
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent; /* 滑块颜色 轨道颜色 */
+  /* 7. 流畅模式（低端机自动启用 / 也可手动关闭"灯光流动"）
+        灯光停在当前构图不再漂流，颜色和柔和度完全保留，
+        只是不再每帧动 —— 视觉上依然是同一片柔光。 */
+  body.lite .liquid-bg span {
+    animation: none !important;
+    opacity: 0.74;                       /* 约等于漂流动画的亮度中值，反而更柔和 */
+    transition: background 0.8s ease, opacity 0.6s ease;
   }
-  body[data-theme="light"] * {
-    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  /* 晨雾模式里换灯位的位移也一并改成立即落位（那里原本是 !important） */
+  body[data-theme="light"].lite .liquid-bg span {
+    transition: background 0.8s ease, opacity 0.6s ease !important;
   }
+  body.lite .splash-hint,
+  body.lite .left-arrow,
+  body.lite .right-arrow,
+  body.lite .guide-center-pulse { animation: none !important; }
 
 </style>
 </head>
@@ -2464,6 +2510,11 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
         <button id="menuToggleLight" class="toggle-item">
           <span>切句时换灯位</span>
           <span class="toggle-state" id="lightToggleState">开</span>
+        </button>
+
+        <button id="menuSmoothMode" class="toggle-item">
+          <span>灯光流动</span>
+          <span class="toggle-state" id="smoothModeState">开</span>
         </button>
         
         <button id="menuAutoSwitch" class="dropdown-toggle-item">
@@ -2761,6 +2812,11 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
 (function () {
   'use strict';
 
+  // 绝对精准的设备检测：只认手机和平板，电脑哪怕有触摸屏也不会触发
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+    document.body.classList.add('is-touch-device');
+  }
+
   var STORAGE_KEY = 'haoju_quotes';
   var FONT_KEY = 'haoju_fontsize';
   var THEME_KEY = 'haoju_theme';
@@ -2768,6 +2824,11 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   var BACKUP_TIP_DISMISS_KEY = 'haoju_backup_tip_dismiss';
   var LIGHT_TOGGLE_KEY = 'haoju_light_toggle';
   var ANIM_PAUSE_KEY = 'haoju_anim_pause';
+  var SMOOTH_KEY = 'haoju_smooth';          // 用户手动选择：'1' 流动 / '0' 静止
+  var LITE_AUTO_KEY = 'haoju_lite_auto';    // 自动判定的降级结果
+  var smoothChoice = null;                  // null = 还没手动选过
+  var smoothEnabled = true;
+  var perfProbeDone = false;
   
   var AUTO_SWITCH_KEY = 'haoju_auto_switch';
   var AUTO_SWITCH_TIME_KEY = 'haoju_auto_switch_time';
@@ -2805,6 +2866,7 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   var isSwitching = false;
   var themeTimer = null;
   var screenAnimating = false;
+  var searchInputTimer = null;
   var lastLayoutIndex = -1;
   var lightShiftTimer = 0;
   var lightToggleEnabled = true;
@@ -3112,6 +3174,68 @@ function calcFontSize(text) {
     updateLightToggleUI();
   }
 
+  // === 流畅模式（灯光流动 开/关） ===
+  function updateSmoothUI() {
+    var st = $('smoothModeState');
+    if (!st) return;
+    st.textContent = smoothEnabled ? '开' : '关';
+    st.classList.toggle('off', !smoothEnabled);
+  }
+  function applySmoothMode(on, persist) {
+    smoothEnabled = !!on;
+    document.body.classList.toggle('lite', !smoothEnabled);
+    updateSmoothUI();
+    if (persist) { try { localStorage.setItem(SMOOTH_KEY, smoothEnabled ? '1' : '0'); } catch (e) {} }
+  }
+  function loadSmoothMode() {
+    var saved = null;
+    try { saved = localStorage.getItem(SMOOTH_KEY); } catch (e) {}
+    if (saved === '0' || saved === '1') {
+      smoothChoice = (saved === '1');
+      applySmoothMode(smoothChoice, false);
+      return;
+    }
+    var autoLite = null;
+    try { autoLite = localStorage.getItem(LITE_AUTO_KEY); } catch (e) {}
+    applySmoothMode(autoLite !== '1', false);
+  }
+  function toggleSmoothMode() {
+    smoothChoice = !smoothEnabled;
+    try { localStorage.removeItem(LITE_AUTO_KEY); } catch (e) {}
+    applySmoothMode(smoothChoice, true);
+  }
+  function enableAutoLite() {
+    try { localStorage.setItem(LITE_AUTO_KEY, '1'); } catch (e) {}
+    applySmoothMode(false, false);
+  }
+  // 跑满 2.5 秒，看这台设备是不是真的吃力；只在没手动选过时生效
+  function probeSmoothMode() {
+    if (perfProbeDone) return;
+    if (smoothChoice !== null || !smoothEnabled || document.hidden) return;
+    perfProbeDone = true;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        enableAutoLite();
+        return;
+      }
+    } catch (e) {}
+    var frames = 0, slow = 0, start = 0, last = 0;
+    function step(ts) {
+      if (!start) { start = ts; last = ts; }
+      else {
+        var d = ts - last; last = ts; frames++;
+        if (d > 32) slow++;
+      }
+      if (ts - start < 2500) {
+        requestAnimationFrame(step);
+      } else if (frames > 20 && smoothChoice === null && smoothEnabled && (slow / frames) > 0.3) {
+        enableAutoLite();   // 明显掉帧才降级，画面构图不变，只是灯光不再漂
+      }
+    }
+    // 等入场那一下（换灯位）过去再取样，别把过场动画算进去
+    setTimeout(function () { requestAnimationFrame(step); }, 1000);
+  }
+
   // === 自动换句逻辑 ===
   function updateAutoSwitchUI() {
     var valEl = $('autoSwitchValue');
@@ -3334,6 +3458,59 @@ if (!q) {
   function bindTagFilter() {}
 
   // === 渲染列表 (页面2) ===
+  // === 长列表分片渲染：一次只插几十条，滚到底部再续下一批 ===
+  // 好处：进页面第一屏几乎是瞬间出现，DOM 节点数不会随句子总数暴涨。
+  var listFeed = null;
+  var bookFeed = null;
+
+  function getFeed(which) {
+    if (which === 'book') {
+      if (!bookFeed) bookFeed = { el: $('bookModalList'), items: [], done: 0, chunk: 80, htmlOf: bookQuoteItemHtml };
+      return bookFeed;
+    }
+    if (!listFeed) listFeed = { el: $('quoteList'), items: [], done: 0, chunk: 60, htmlOf: quoteItemHtml };
+    return listFeed;
+  }
+
+  function feedReset(feed, items) {
+    feed.items = items;
+    feed.done = 0;
+    feed.el.innerHTML = '';
+  }
+
+  function feedMore(feed) {
+    if (!feed || feed.done >= feed.items.length) return false;
+    var end = Math.min(feed.done + feed.chunk, feed.items.length);
+    var html = '';
+    for (var i = feed.done; i < end; i++) html += feed.htmlOf(feed.items[i]);
+    feed.el.insertAdjacentHTML('beforeend', html);
+    feed.done = end;
+    return true;
+  }
+
+  function feedMaybeMore(feed, scroller) {
+    if (!feed || !scroller) return;
+    if (feed.done >= feed.items.length) return;
+    if (!scroller.clientHeight) return;
+    if (scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 700) feedMore(feed);
+  }
+
+  function quoteItemHtml(q) {
+    var tags = q.tags && q.tags.length ? ' · ' + q.tags.join(' / ') : '';
+    var starred = Array.isArray(q.tags) && q.tags.indexOf('收藏') !== -1;
+    var infoText = (q.source || '') + tags;
+    var isSelected = batchSelected.has(q.id) ? ' selected' : '';
+    return '<div class="quote-item' + isSelected + '" data-qid="' + q.id + '">' +
+      '<div class="batch-check"></div>' +
+      '<div class="text">' + esc(q.text) + '</div>' +
+      '<div class="meta"><span class="meta-info" data-info="' + q.id + '">' + esc(infoText) + '</span>' +
+      '<span class="actions">' +
+      '<button class="icon-btn star-btn' + (starred ? ' on' : '') + '" data-star="' + q.id + '" title="收藏">★</button>' +
+      '<button class="icon-btn" data-edit="' + q.id + '" title="编辑">✎</button>' +
+      '<button class="icon-btn" data-del="' + q.id + '" title="删除">✕</button>' +
+      '</span></div></div>';
+  }
+
   function renderList(filter) {
     var listEl = $('quoteList'), items = quotes.slice().reverse(), f = (filter || '').toLowerCase();
     items = items.filter(function (q) {
@@ -3345,7 +3522,11 @@ if (!q) {
       return matchText && matchTag;
     });
     renderTagPanel();
+    var feed = getFeed('list');
+    // 条目多时关掉逐条入场动画，避免几百个动画同时开跑
+    listEl.classList.toggle('bulk-in', items.length > 40);
     if (items.length === 0) {
+      feedReset(feed, []);
       var msg;
       if (quotes.length === 0) msg = '还没有句子';
       else if (currentTagFilter === '__untagged__') msg = '没有未标签的句子';
@@ -3353,21 +3534,16 @@ if (!q) {
       else msg = '没有匹配的句子';
       listEl.innerHTML = '<div class="empty">' + msg + '</div>'; return;
     }
-    listEl.innerHTML = items.map(function (q) {
-      var tags = q.tags && q.tags.length ? ' · ' + q.tags.join(' / ') : '';
-      var starred = Array.isArray(q.tags) && q.tags.indexOf('收藏') !== -1;
-      var infoText = (q.source || '') + tags;
-      var isSelected = batchSelected.has(q.id) ? ' selected' : '';
-      return '<div class="quote-item' + isSelected + '" data-qid="' + q.id + '">' +
-        '<div class="batch-check"></div>' +
-        '<div class="text">' + esc(q.text) + '</div>' +
-        '<div class="meta"><span class="meta-info" data-info="' + q.id + '">' + esc(infoText) + '</span>' +
-        '<span class="actions">' +
-        '<button class="icon-btn star-btn' + (starred ? ' on' : '') + '" data-star="' + q.id + '" title="收藏">★</button>' +
-        '<button class="icon-btn" data-edit="' + q.id + '" title="编辑">✎</button>' +
-        '<button class="icon-btn" data-del="' + q.id + '" title="删除">✕</button>' +
-        '</span></div></div>';
-    }).join('');
+    var scroller = $('list');
+    var keepScroll = (scroller && listEl.offsetParent !== null) ? scroller.scrollTop : 0;
+    feedReset(feed, items);
+    feedMore(feed);
+    // 重建列表时尽量停在原来的位置（比如刚编辑/删除了一条）
+    if (keepScroll > 0 && scroller.clientHeight) {
+      var guard = 0;
+      while (feed.done < items.length && scroller.scrollHeight < keepScroll + scroller.clientHeight + 400 && guard++ < 60) feedMore(feed);
+      scroller.scrollTop = keepScroll;
+    }
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
@@ -3541,6 +3717,20 @@ if (!q) {
     }, 250); 
   }
 
+  function bookQuoteItemHtml(q) {
+    var tags = q.tags && q.tags.length ? ' · ' + q.tags.join(' / ') : '';
+    var starred = Array.isArray(q.tags) && q.tags.indexOf('收藏') !== -1;
+    var infoText = tags ? tags.substring(3) : '';
+    return '<div class="quote-item" data-qid="' + q.id + '">' +
+      '<div class="text">' + esc(q.text) + '</div>' +
+      '<div class="meta"><span class="meta-info">' + esc(infoText) + '</span>' +
+      '<span class="actions">' +
+      '<button class="icon-btn star-btn' + (starred ? ' on' : '') + '" data-star="' + q.id + '" title="收藏">★</button>' +
+      '<button class="icon-btn" data-edit="' + q.id + '" title="编辑">✎</button>' +
+      '<button class="icon-btn" data-del="' + q.id + '" title="删除">✕</button>' +
+      '</span></div></div>';
+  }
+
   function renderBookQuotes(filter) {
     var listEl = $('bookModalList');
     var f = (filter || '').toLowerCase();
@@ -3554,26 +3744,25 @@ if (!q) {
 
     $('bookModalCount').textContent = '共 ' + items.length + ' 句';
 
+    var feed = getFeed('book');
+    listEl.classList.toggle('bulk-in', items.length > 40);
     if (items.length === 0) {
+      feedReset(feed, []);
       listEl.innerHTML = '<div class="empty">没有句子</div>'; return;
     }
-    listEl.innerHTML = items.map(function (q) {
-      var tags = q.tags && q.tags.length ? ' · ' + q.tags.join(' / ') : '';
-      var starred = Array.isArray(q.tags) && q.tags.indexOf('收藏') !== -1;
-      var infoText = tags ? tags.substring(3) : '';
-      return '<div class="quote-item" data-qid="' + q.id + '">' +
-        '<div class="text">' + esc(q.text) + '</div>' +
-        '<div class="meta"><span class="meta-info">' + esc(infoText) + '</span>' +
-        '<span class="actions">' +
-        '<button class="icon-btn star-btn' + (starred ? ' on' : '') + '" data-star="' + q.id + '" title="收藏">★</button>' +
-        '<button class="icon-btn" data-edit="' + q.id + '" title="编辑">✎</button>' +
-        '<button class="icon-btn" data-del="' + q.id + '" title="删除">✕</button>' +
-        '</span></div></div>';
-    }).join('');
+    feedReset(feed, items);
+    feedMore(feed);
   }
 
   function highlightQuoteInModal(id) {
-    var item = document.querySelector('#bookModalList .quote-item[data-qid="' + id + '"]');
+    var listEl = $('bookModalList'), feed = getFeed('book');
+    var item = listEl.querySelector('.quote-item[data-qid="' + id + '"]');
+    // 分片渲染时目标可能还没进来，先把它所在的那批补齐
+    var guard = 0;
+    while (!item && feed.done < feed.items.length && guard++ < 400) {
+      feedMore(feed);
+      item = listEl.querySelector('.quote-item[data-qid="' + id + '"]');
+    }
     if (!item) return;
     item.scrollIntoView({ block: 'center', behavior: 'smooth' });
     item.style.transition = 'background 0.3s';
@@ -3958,7 +4147,9 @@ if (!q) {
     });
 
     $('searchInput').addEventListener('input', function() {
-      renderList(this.value);
+      var v = this.value;
+      clearTimeout(searchInputTimer);
+      searchInputTimer = setTimeout(function () { renderList(v); }, 120);
     });
   }
 
@@ -4326,8 +4517,16 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
   function bindListScroll() {
     var listEl = $('list'), topBar = $('listTopBar'), shelfEl = $('shelf'), shelfTopBar = $('shelfTopBar');
-    if (listEl && topBar) listEl.addEventListener('scroll', function () { if (listEl.scrollTop > 20) topBar.classList.add('scrolled'); else topBar.classList.remove('scrolled'); }, { passive: true });
+    if (listEl && topBar) listEl.addEventListener('scroll', function () {
+      if (listEl.scrollTop > 20) topBar.classList.add('scrolled'); else topBar.classList.remove('scrolled');
+      // 快滚到底了，就悄悄续上下一批，滚动条感觉不到
+      feedMaybeMore(getFeed('list'), listEl);
+    }, { passive: true });
     if (shelfEl && shelfTopBar) shelfEl.addEventListener('scroll', function () { if (shelfEl.scrollTop > 20) shelfTopBar.classList.add('scrolled'); else shelfTopBar.classList.remove('scrolled'); }, { passive: true });
+    var bookListEl = $('bookModalList');
+    if (bookListEl) bookListEl.addEventListener('scroll', function () {
+      feedMaybeMore(getFeed('book'), bookListEl);
+    }, { passive: true });
   }
 
   function bindKeyboard() {
@@ -4720,6 +4919,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
     $('aboutMask').addEventListener('click', function (e) { if (e.target === $('aboutMask')) $('aboutMask').classList.remove('show'); });
 
     $('menuToggleLight').addEventListener('click', function (e) { e.stopPropagation(); toggleLightToggle(); });
+    $('menuSmoothMode').addEventListener('click', function (e) { e.stopPropagation(); toggleSmoothMode(); });
     $('menuRandomStart').addEventListener('click', function(e) { e.stopPropagation(); toggleRandomStart(); });
 
     document.querySelectorAll('.theme-btn').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); applyTheme(b.getAttribute('data-theme'), false, { x: e.clientX, y: e.clientY }); }); });
@@ -4746,15 +4946,16 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
     $('btnBatchCancel').addEventListener('click', function () { exitBatchMode(); });
 
     $('btnBatchSelectAll').addEventListener('click', function () {
-      var currentItems = document.querySelectorAll('#quoteList .quote-item');
-      if (currentItems.length === 0) return;
+      var feed = getFeed('list');
+      var all = feed.items || [];
+      if (all.length === 0) return;
       var allSelected = true;
-      for (var i = 0; i < currentItems.length; i++) {
-        if (!batchSelected.has(currentItems[i].getAttribute('data-qid'))) { allSelected = false; break; }
+      for (var i = 0; i < all.length; i++) {
+        if (!batchSelected.has(all[i].id)) { allSelected = false; break; }
       }
       if (allSelected) { batchSelected.clear(); this.textContent = '全选'; }
       else {
-        for (var i2 = 0; i2 < currentItems.length; i2++) { batchSelected.add(currentItems[i2].getAttribute('data-qid')); }
+        for (var i2 = 0; i2 < all.length; i2++) { batchSelected.add(all[i2].id); }
         this.textContent = '取消全选';
       }
       var items = document.querySelectorAll('#quoteList .quote-item');
@@ -4950,6 +5151,9 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
       // 触发深色模式入场微动效
       triggerEntryShift(); 
+
+      // 引导结束后开始测帧率，吃力的话自动切到"灯光静止"
+      probeSmoothMode();
     }, 1700);
   }
 
@@ -5060,7 +5264,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
     window.history.replaceState({ page: 'home' }, '');
 
     loadAppIcon();
-    loadQuotes(); loadTheme(); loadLightToggle(); loadAutoSwitch();loadRandomStart(); 
+    loadQuotes(); loadTheme(); loadLightToggle(); loadSmoothMode(); loadAutoSwitch();loadRandomStart(); 
 
     var savedMode = localStorage.getItem('haoju_display_mode');
     if (savedMode === 'clock') {
@@ -5100,6 +5304,11 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
     });
 
     bindZenMode();
+
+    // 切到后台 / 锁屏时暂停背景动画，回来再继续
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('app-hidden', document.hidden);
+    });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
   }
