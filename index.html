@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta charset="UTF-8">
 
 <!-- 默认浅色模式（晨雾） -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fcfcfa'/%3E%3Cstop offset='100%25' stop-color='%23f5f0ef'/%3E%3C/linearGradient%3E%3ClinearGradient id='platTop' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a8a3b8'/%3E%3Cstop offset='100%25' stop-color='%238c849e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23bg)'/%3E%3Cellipse cx='256' cy='256' rx='320' ry='120' fill='none' stroke='%23f4a3a3' stroke-width='8' transform='rotate(-35 256 256)' opacity='0.9'/%3E%3Cellipse cx='256' cy='256' rx='300' ry='100' fill='none' stroke='%23fde2e2' stroke-width='3' transform='rotate(-35 256 256)' opacity='0.8'/%3E%3Cpolygon points='120,380 256,320 392,380 256,440' fill='url(%23platTop)'/%3E%3Cpolygon points='256,320 392,380 256,440' fill='%236b637c' opacity='0.5'/%3E%3Cpolygon points='180,250 230,310 180,280' fill='%231f1a26'/%3E%3Cpolygon points='180,250 130,285 180,280' fill='%233e344d' opacity='0.9'/%3E%3C/svg%3E" media="(prefers-color-scheme: light)">
@@ -8,7 +9,6 @@
 <!-- 系统暗黑模式（香槟金悬浮） -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bgA' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231a1a1a'/%3E%3Cstop offset='100%25' stop-color='%232e2338'/%3E%3C/linearGradient%3E%3ClinearGradient id='beamA' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23c98fd6' stop-opacity='0.4'/%3E%3Cstop offset='100%25' stop-color='%23c98fd6' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='platA' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236e3787'/%3E%3Cstop offset='100%25' stop-color='%232e2338'/%3E%3C/linearGradient%3E%3Cfilter id='glowGold'%3E%3CfeGaussianBlur stdDeviation='6' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='glowStar'%3E%3CfeGaussianBlur stdDeviation='2' result='s'/%3E%3CfeMerge%3E%3CfeMergeNode in='s'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23bgA)'/%3E%3Cg filter='url(%23glowStar)'%3E%3Ccircle cx='120' cy='120' r='2' fill='%23ffffff' opacity='0.4'/%3E%3Ccircle cx='380' cy='90' r='1.5' fill='%23e6c875' opacity='0.5'/%3E%3Ccircle cx='420' cy='240' r='2.5' fill='%23c98fd6' opacity='0.25'/%3E%3Ccircle cx='90' cy='300' r='1' fill='%23ffffff' opacity='0.3'/%3E%3Ccircle cx='330' cy='180' r='1' fill='%23ffffff' opacity='0.4'/%3E%3C/g%3E%3Cpolygon points='50,-50 450,350 450,450 50,50' fill='url(%23beamA)'/%3E%3Cpolygon points='120,380 256,320 392,380 256,440' fill='url(%23platA)'/%3E%3Cg filter='url(%23glowGold)'%3E%3Cpolygon points='256,220 300,280 256,260' fill='%23e6c875'/%3E%3Cpolygon points='256,220 212,280 256,260' fill='%23f5e3a0' opacity='0.9'/%3E%3C/g%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
 
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1a1a1a">
 <title>鸟与光</title>
@@ -20,6 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg1' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231a1a1a'/%3E%3Cstop offset='100%25' stop-color='%232e2338'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam1' x1='50%25' y1='0%25' x2='50%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23c98fd6' stop-opacity='0.5'/%3E%3Cstop offset='100%25' stop-color='%236e3787' stop-opacity='0.1'/%3E%3C/linearGradient%3E%3ClinearGradient id='plat1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236e3787' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%232e2338' stop-opacity='0.8'/%3E%3C/linearGradient%3E%3Cfilter id='glow1'%3E%3CfeGaussianBlur stdDeviation='6' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23bg1)'/%3E%3Cpolygon points='150,-50 350,450 150,450' fill='url(%23beam1)'/%3E%3Cpolygon points='120,380 256,320 392,380 256,440' fill='url(%23plat1)'/%3E%3Cpolygon points='256,320 392,380 256,440' fill='%23ffffff' opacity='0.1'/%3E%3Cg filter='url(%23glow1)'%3E%3Cpolygon points='180,250 230,310 180,280' fill='%23e0a878'/%3E%3Cpolygon points='180,250 130,285 180,280' fill='%23ffcfa3' opacity='0.9'/%3E%3C/g%3E%3C/svg%3E" media="(prefers-color-scheme: dark)">
 
 <meta name="color-scheme" content="only light">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon/黑夜/180x180.png">
 <link rel="manifest" href="./manifest.json">
 <style>
   :root {
@@ -92,15 +93,6 @@
   @keyframes light1 { 0%, 100% { transform: translate(5vmax, 0) scale(1); opacity: 0.62; border-radius: 50% 50% 50% 50%; } 12.5% { transform: translate(3.5vmax, 2.8vmax) scale(1.03); opacity: 0.75; border-radius: 54% 46% 52% 48%; } 25% { transform: translate(0, 4vmax) scale(1.06); opacity: 0.88; border-radius: 58% 42% 52% 48%; } 37.5% { transform: translate(-3.5vmax, 2.8vmax) scale(1.04); opacity: 0.78; border-radius: 56% 44% 55% 45%; } 50% { transform: translate(-5vmax, 0) scale(0.98); opacity: 0.65; border-radius: 45% 55% 48% 52%; } 62.5% { transform: translate(-3.5vmax, -2.8vmax) scale(0.96); opacity: 0.62; border-radius: 48% 52% 55% 45%; } 75% { transform: translate(0, -4vmax) scale(1.05); opacity: 0.85; border-radius: 55% 45% 60% 40%; } 87.5% { transform: translate(3.5vmax, -2.8vmax) scale(1.02); opacity: 0.72; border-radius: 52% 48% 55% 45%; } }
   @keyframes light2 { 0%, 100% { transform: translate(-4vmax, 0) scale(1.01); opacity: 0.85; border-radius: 50% 50% 50% 50%; } 12.5% { transform: translate(-2.8vmax, -3vmax) scale(0.98); opacity: 0.7; border-radius: 48% 52% 55% 45%; } 25% { transform: translate(0, -4.2vmax) scale(0.95); opacity: 0.6; border-radius: 45% 55% 38% 62%; } 37.5% { transform: translate(2.8vmax, -3vmax) scale(0.97); opacity: 0.65; border-radius: 46% 54% 42% 58%; } 50% { transform: translate(4vmax, 0) scale(1.06); opacity: 0.88; border-radius: 58% 42% 60% 40%; } 62.5% { transform: translate(2.8vmax, 3vmax) scale(1.03); opacity: 0.75; border-radius: 55% 45% 52% 48%; } 75% { transform: translate(0, 4.2vmax) scale(1.02); opacity: 0.7; border-radius: 50% 50% 48% 52%; } 87.5% { transform: translate(-2.8vmax, 3vmax) scale(1.04); opacity: 0.8; border-radius: 52% 48% 58% 42%; } }
   @keyframes light3 { 0%, 100% { transform: translate(0, 3vmax) scale(1); opacity: 0.7; border-radius: 50% 50% 50% 50%; } 12.5% { transform: translate(-3vmax, 2vmax) scale(1.02); opacity: 0.82; border-radius: 52% 48% 55% 45%; } 25% { transform: translate(-4.2vmax, 0) scale(1.05); opacity: 0.88; border-radius: 58% 42% 55% 45%; } 37.5% { transform: translate(-3vmax, -2vmax) scale(1.03); opacity: 0.78; border-radius: 55% 45% 52% 48%; } 50% { transform: translate(0, -3vmax) scale(0.98); opacity: 0.65; border-radius: 45% 55% 48% 52%; } 62.5% { transform: translate(3vmax, -2vmax) scale(0.96); opacity: 0.62; border-radius: 48% 52% 55% 45%; } 75% { transform: translate(4.2vmax, 0) scale(1.04); opacity: 0.82; border-radius: 60% 40% 55% 45%; } 87.5% { transform: translate(3vmax, 2vmax) scale(1.01); opacity: 0.75; border-radius: 52% 48% 50% 50%; } }
-
-  @keyframes grainShift { 
-    0%{background-position:0 0;} 
-    25%{background-position:-60px 40px;} 
-    50%{background-position:40px -60px;} 
-    75%{background-position:-40px -40px;} 
-    100%{background-position:0 0;} 
-  }
-  @keyframes grainShift { 0%{background-position:0 0;} 25%{background-position:-60px 40px;} 50%{background-position:40px -60px;} 75%{background-position:-40px -40px;} 100%{background-position:0 0;} }
 
   /* 时钟默认（深色模式） */
   #clockTime {
@@ -916,7 +908,6 @@
     margin-left: -60vmax !important; margin-top: -40vmax !important;
     border-radius: 50% !important; 
     will-change: transform, opacity; 
-    transform: none !important; 
     transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1), translate 0.9s cubic-bezier(0.65, 0, 0.35, 1) !important;
   }
   body[data-theme="light"] .liquid-bg .blob1 { border: 2px solid rgba(200, 225, 240, 0.7); animation: light1Mist 90s ease-in-out infinite !important; } 
@@ -2461,7 +2452,6 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
 <div class="liquid-bg" id="liquidBg" aria-hidden="true">
   <span class="blob1"></span><span class="blob2"></span><span class="blob3"></span>
 </div>
-<div class="grain-bg" aria-hidden="true"></div>
 
 <!-- 页面1：主页 -->
 <div id="home" class="screen active">
@@ -2592,7 +2582,7 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
     </div> <!-- 👈 关键：这里闭合了 dropdown-inner -->
   </div> <!-- 👈 关键：这里闭合了 dropdown 容器 -->
 
-<div id="quoteDisplay" style="transition: opacity 0.8s ease; opacity: 1;">
+<div id="quoteDisplay" aria-live="polite" aria-atomic="true" style="transition: opacity 0.8s ease; opacity: 1;">
     <div class="quote-text" id="quoteText">飞鸟还未曾掠过，光里空无一物。</div>
     <div class="quote-source empty-hint" id="quoteSource">点右上角菜单，添加第一句吧</div>
   </div>
@@ -2827,7 +2817,6 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   var LAST_EXPORT_KEY = 'haoju_last_export';
   var BACKUP_TIP_DISMISS_KEY = 'haoju_backup_tip_dismiss';
   var LIGHT_TOGGLE_KEY = 'haoju_light_toggle';
-  var ANIM_PAUSE_KEY = 'haoju_anim_pause';
   var SMOOTH_KEY = 'haoju_smooth';          // 用户手动选择：'1' 流动 / '0' 静止
   var smoothChoice = null;                  // null = 还没手动选过
   var smoothEnabled = true;
@@ -2867,7 +2856,6 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
 
   var quotes = [];
   var currentId = null;
-  var isFirstLaunch = false;
   var editingId = null;
   var importMode = 'merge';
   var bubbleVisible = false;
@@ -2909,115 +2897,81 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   function $(id) { return document.getElementById(id); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-  function loadQuotes() {
-    try {
-      quotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      if (!Array.isArray(quotes)) quotes = [];
-      
-      // 👇 如果本地为空，自动注入 13 条内置精选句子
-      if (quotes.length === 0) {
-        var now = Date.now();
-        quotes = [
-          { 
-            id: uid(), 
-            text: '飞鸟在此栖居，光里偶有回响。', 
-            source: '鸟与光', 
-            tags: ['原创', '自然'], 
-            createdAt: now - 65000 
-          },
-          { 
-            id: uid(), 
-            text: '生如夏花之绚烂，死如秋叶之静美。', 
-            source: '《飞鸟集》', 
-            tags: ['文学', '哲理', '收藏'], 
-            createdAt: now - 60000 
-          },
-          { 
-            id: uid(), 
-            text: '太阳强烈，水波温柔。', 
-            source: '海子', 
-            tags: ['文学', '自然'], 
-            createdAt: now - 55000 
-          },
-          { 
-            id: uid(), 
-            text: '天空没有留下翅膀的痕迹，但我已飞过。', 
-            source: '《飞鸟集》', 
-            tags: ['文学', '自然'], 
-            createdAt: now - 50000 
-          },
-          { 
-            id: uid(), 
-            text: '面对生命进程，我们不乏勇气，而是放手的决心。', 
-            source: '《纪念碑谷2》', 
-            tags: ['哲理', '成长', '收藏'], 
-            createdAt: now - 45000 
-          },
-          { 
-            id: uid(), 
-            text: '你需要的不是大量的行动，而是极大的耐心。', 
-            source: '《纳瓦尔宝典》', 
-            tags: ['哲理', '心境', '成长'], 
-            createdAt: now - 40000 
-          },
-          { 
-            id: uid(), 
-            text: '富有的前提其实是克制。', 
-            source: '《金钱心理学》', 
-            tags: ['哲理', '生活', '心境'], 
-            createdAt: now - 35000 
-          },
-          { 
-            id: uid(), 
-            text: '当事态朝正确的方向发展时，要保持谦逊；当事态朝错误的方向发展时，要心怀谅解或同情。', 
-            source: '《金钱心理学》', 
-            tags: ['哲理', '心境'], 
-            createdAt: now - 30000 
-          },
-          { 
-            id: uid(), 
-            text: '道冲，而用之或不盈。', 
-            source: '《道德经》', 
-            tags: ['哲学', '古文', '自然'], 
-            createdAt: now - 25000 
-          },
-          { 
-            id: uid(), 
-            text: '取之越多，失之越多。', 
-            source: '', 
-            tags: ['哲理', '格言'], 
-            createdAt: now - 20000 
-          },
-          { 
-            id: uid(), 
-            text: '爱是空空的渡船。', 
-            source: '《海浪将我拥起》', 
-            tags: ['文学', '爱'], 
-            createdAt: now - 15000 
-          },
-          { 
-            id: uid(), 
-            text: '群星翻滚成巨浪，涌进我早已开启的窗。', 
-            source: '《海浪将我拥起》', 
-            tags: ['文学', '自然'], 
-            createdAt: now - 10000 
-          },
-          { 
-            id: uid(), 
-            text: '我不再是时间的道具，宇宙将有我的划痕。', 
-            source: '《海浪将我拥起》', 
-            tags: ['哲理', '成长'], 
-            createdAt: now - 5000 
-          }
-        ];
-        saveQuotes(); 
-        isFirstLaunch = true; // 👈 标记为首次启动
-      }
+  // 13 条内置精选句子：只在"第一次安装"或用户手动恢复时使用
+  var DEFAULT_QUOTES = [
+    { text: '飞鸟在此栖居，光里偶有回响。', source: '鸟与光', tags: ['原创', '自然'] },
+    { text: '生如夏花之绚烂，死如秋叶之静美。', source: '《飞鸟集》', tags: ['文学', '哲理', '收藏'] },
+    { text: '太阳强烈，水波温柔。', source: '海子', tags: ['文学', '自然'] },
+    { text: '天空没有留下翅膀的痕迹，但我已飞过。', source: '《飞鸟集》', tags: ['文学', '自然'] },
+    { text: '面对生命进程，我们不乏勇气，而是放手的决心。', source: '《纪念碑谷2》', tags: ['哲理', '成长', '收藏'] },
+    { text: '你需要的不是大量的行动，而是极大的耐心。', source: '《纳瓦尔宝典》', tags: ['哲理', '心境', '成长'] },
+    { text: '富有的前提其实是克制。', source: '《金钱心理学》', tags: ['哲理', '生活', '心境'] },
+    { text: '当事态朝正确的方向发展时，要保持谦逊；当事态朝错误的方向发展时，要心怀谅解或同情。', source: '《金钱心理学》', tags: ['哲理', '心境'] },
+    { text: '道冲，而用之或不盈。', source: '《道德经》', tags: ['哲学', '古文', '自然'] },
+    { text: '取之越多，失之越多。', source: '', tags: ['哲理', '格言'] },
+    { text: '爱是空空的渡船。', source: '《海浪将我拥起》', tags: ['文学', '爱'] },
+    { text: '群星翻滚成巨浪，涌进我早已开启的窗。', source: '《海浪将我拥起》', tags: ['文学', '自然'] },
+    { text: '我不再是时间的道具，宇宙将有我的划痕。', source: '《海浪将我拥起》', tags: ['哲理', '成长'] }
+  ];
 
-    } catch (e) { quotes = []; }
+  function buildDefaultQuotes() {
+    var now = Date.now(), n = DEFAULT_QUOTES.length;
+    return DEFAULT_QUOTES.map(function (d, i) {
+      return {
+        id: uid(), text: d.text, source: d.source,
+        tags: d.tags.slice(), createdAt: now - (n - i) * 5000
+      };
+    });
   }
 
-  function saveQuotes() { localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes)); }
+  function loadQuotes() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    try {
+      quotes = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(quotes)) quotes = [];
+    } catch (e) { quotes = []; }
+
+    // 只在本地完全没有数据时注入（真正的首次安装）。
+    // 用户把句子删光了就是删光了，不再自动复活；需要时走"恢复内置句子"。
+    if (raw === null) {
+      quotes = buildDefaultQuotes();
+      saveQuotes();
+    }
+  }
+
+  function saveQuotes() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+    } catch (e) {
+      // 存储被禁用（无痕模式）或空间已满：不要让异常打断当前操作
+      try { toast('存储空间不足，这次改动可能没有保存'); } catch (e2) {}
+    }
+  }
+
+  // 恢复 13 条内置句子（已经在库里的不重复添加）
+  function restoreDefaultQuotes() {
+    if (!confirm('把 13 条内置句子重新加回来？\n已经存在的不会重复添加。')) return;
+    var seen = {};
+    quotes.forEach(function (q) { seen[keyOf(q.text, q.source)] = 1; });
+    var added = 0;
+    buildDefaultQuotes().forEach(function (q) {
+      var k = keyOf(q.text, q.source);
+      if (seen[k]) return;
+      seen[k] = 1;
+      quotes.push(q);
+      added++;
+    });
+    if (added) saveQuotes();
+    closeDrawer();
+    if ($('list').classList.contains('active')) renderList($('searchInput').value);
+    if ($('shelf').classList.contains('active')) renderShelf();
+    if ($('home').classList.contains('active')) {
+      var stillThere = quotes.some(function (q) { return q.id === currentId; });
+      if (!stillThere) initialRender();
+    }
+    toast(added ? '已恢复 ' + added + ' 条内置句子' : '内置句子都在，没有重复添加');
+  }
 
   function currentStepIndex() {
     var stored = parseInt(localStorage.getItem(FONT_KEY) || '', 10);
@@ -3430,10 +3384,6 @@ if (!q) {
     list.sort(function (a, b) { return b.count - a.count; }); return list;
   }
 
-  // 旧版标签筛选面板已废弃，标签筛选统一在收纳抽屉内
-  function renderTagPanel() {}
-  function bindTagFilter() {}
-
   // === 渲染列表 (页面2) ===
   // === 长列表分片渲染：一次只插几十条，滚到底部再续下一批 ===
   // 好处：进页面第一屏几乎是瞬间出现，DOM 节点数不会随句子总数暴涨。
@@ -3498,7 +3448,6 @@ if (!q) {
       else if (currentTagFilter) { matchTag = Array.isArray(q.tags) && q.tags.indexOf(currentTagFilter) !== -1; }
       return matchText && matchTag;
     });
-    renderTagPanel();
     var feed = getFeed('list');
     // 条目多时关掉逐条入场动画，避免几百个动画同时开跑
     listEl.classList.toggle('bulk-in', items.length > 40);
@@ -3660,7 +3609,7 @@ if (!q) {
     $('bookModalTitle').textContent = source;
     renderBookQuotes('');
     $('bookModalMask').classList.add('show');
-    window.history.pushState({ modal: true }, '');
+    pushModalHistory();
   } // 
 
 
@@ -4153,6 +4102,7 @@ if (!q) {
       setTimeout(function () { $('importFile').click(); }, 300);
     }
     else if (action === 'export') { closeDrawer(); exportJSON(); }
+    else if (action === 'restore-defaults') { restoreDefaultQuotes(); }
   }
 
   function enterListSearch() {
@@ -4195,6 +4145,14 @@ if (!q) {
     for (var i = 0; i < items.length; i++) { items[i].classList.remove('selected'); }
   }
 
+  // 浮层只压一条历史：避免反复开关把返回键"吃掉"
+  // （关闭时无法回收已压入的条目，所以至少保证它不再累积）
+  var modalHistoryPushed = false;
+  function pushModalHistory() {
+    if (modalHistoryPushed) return;
+    try { window.history.pushState({ modal: true }, ''); modalHistoryPushed = true; } catch (e) {}
+  }
+
   function openModal(quote, lockSource) {
     editingId = quote ? quote.id : null;
     modalSourceLocked = !!lockSource;
@@ -4213,7 +4171,7 @@ if (!q) {
 
     renderPresetTags();
     $('modal').classList.add('active');
-    window.history.pushState({ modal: true }, '');
+    pushModalHistory();
     modalInitial = { text: $('inputText').value, source: $('inputSource').value, tags: $('inputTags').value };
     setTimeout(function () { $('inputText').focus(); }, 100);
   }
@@ -4250,7 +4208,6 @@ if (!q) {
        var tagsStr = q.tags.length ? ' · ' + q.tags.join(' / ') : '';
        info.textContent = (q.source || '') + tagsStr;
     });
-    renderTagPanel();
   }
 
   function saveQuote() {
@@ -4806,7 +4763,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
       closeDropdown();
       setTimeout(function () {
         $('shareMask').classList.add('show');
-        window.history.pushState({ modal: true }, '');
+        pushModalHistory();
         var currentTheme = document.body.getAttribute('data-theme') || 'dark';
         if (currentTheme !== 'pink' && currentTheme !== 'sunset' && currentTheme !== 'light') currentTheme = 'dark';
         shareTheme = currentTheme;
@@ -4890,7 +4847,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
     $('menuAbout').addEventListener('click', function () {
       closeDropdown();
-      setTimeout(function () { $('aboutMask').classList.add('show'); window.history.pushState({ modal: true }, ''); }, 100);
+      setTimeout(function () { $('aboutMask').classList.add('show'); pushModalHistory(); }, 100);
     });
     $('btnAboutClose').addEventListener('click', function () { $('aboutMask').classList.remove('show'); });
     $('aboutMask').addEventListener('click', function (e) { if (e.target === $('aboutMask')) $('aboutMask').classList.remove('show'); });
@@ -5210,13 +5167,14 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
   // === 移动端侧滑/物理返回键适配 ===
   window.addEventListener('popstate', function(e) {
+    modalHistoryPushed = false;
     // 1. 优先判断是否有弹窗需要关闭
     if ($('shareMask').classList.contains('show')) { $('shareMask').classList.remove('show'); return; }
     if ($('aboutMask').classList.contains('show')) { $('aboutMask').classList.remove('show'); return; }
     if ($('modal').classList.contains('active')) { 
       if (hasModalChanged()) { 
         if (!confirm('还没有保存，确定要关闭吗？')) {
-          window.history.pushState({ modal: true }, ''); // 用户取消关闭，把历史状态顶回去
+          pushModalHistory(); // 用户取消关闭，把历史状态顶回去
           return; 
         } 
       }
@@ -5319,6 +5277,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
       <button class="tb-drawer-item" data-action="import-merge">合并导入</button>
       <button class="tb-drawer-item tb-drawer-danger" data-action="import-overwrite">覆盖导入</button>
       <button class="tb-drawer-item" data-action="export">导出 JSON</button>
+      <button class="tb-drawer-item" data-action="restore-defaults">恢复内置句子</button>
     </div>
 
     <div class="tb-drawer-page" data-page="tags">
