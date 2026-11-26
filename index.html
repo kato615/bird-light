@@ -77,7 +77,13 @@
 
   /* ===== 背景 ===== */
   .liquid-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: 1; transition: opacity 0.6s ease, transform 1.5s cubic-bezier(0.25, 1, 0.5, 1); }
-  .liquid-bg span { position: absolute; display: block; filter: blur(56px); will-change: left, top, transform, opacity; transition: background 0.8s ease, left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1); transform: translateZ(0); }
+  .liquid-bg span { position: absolute; display: block; filter: blur(56px); will-change: transform, opacity; transition: background 0.8s ease, left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1), translate 0.9s cubic-bezier(0.65, 0, 0.35, 1); transform: translateZ(0); }
+
+  /* 支持 translate 属性的浏览器：位置改用 translate 表达，
+     换灯位就成了纯合成动画（不重新布局、不重绘那三层模糊），够慢也不会卡 */
+  body.can-translate .liquid-bg .blob1 { left: 0 !important; top: 0 !important; translate: var(--b1x, 25vw) var(--b1y, 25vh); }
+  body.can-translate .liquid-bg .blob2 { left: 0 !important; top: 0 !important; translate: var(--b2x, 75vw) var(--b2y, 30vh); }
+  body.can-translate .liquid-bg .blob3 { left: 0 !important; top: 0 !important; translate: var(--b3x, 50vw) var(--b3y, 75vh); }
 
   .liquid-bg .blob1 { width: 72vmax; height: 72vmax; margin-left: -36vmax; margin-top: -36vmax; left: var(--b1x, 25%); top: var(--b1y, 25%); background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 20%), radial-gradient(circle, rgba(var(--c1),1) 0%, rgba(var(--c1),0.75) 20%, rgba(var(--c1),0.4) 40%, rgba(var(--c1),0.18) 58%, rgba(var(--c1),0.06) 78%, rgba(var(--c1),0) 100%); animation: light1 46s ease-in-out infinite; }
   .liquid-bg .blob2 { width: 68vmax; height: 68vmax; margin-left: -34vmax; margin-top: -34vmax; left: var(--b2x, 75%); top: var(--b2y, 30%); background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 20%), radial-gradient(circle, rgba(var(--c2),1) 0%, rgba(var(--c2),0.7) 20%, rgba(var(--c2),0.38) 40%, rgba(var(--c2),0.16) 58%, rgba(var(--c2),0.05) 78%, rgba(var(--c2),0) 100%); animation: light2 54s ease-in-out infinite; animation-delay: -22s; }
@@ -618,8 +624,6 @@
 
   .guide-overlay.leaving {
     opacity: 0;
-    -webkit-backdrop-filter: blur(0px);
-    backdrop-filter: blur(0px);
     transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1),
                 backdrop-filter 1.2s cubic-bezier(0.25, 1, 0.5, 1),
                 -webkit-backdrop-filter 1.2s cubic-bezier(0.25, 1, 0.5, 1);
@@ -911,9 +915,9 @@
     width: 120vmax !important; height: 80vmax !important;
     margin-left: -60vmax !important; margin-top: -40vmax !important;
     border-radius: 50% !important; 
-    will-change: left, top; 
+    will-change: transform, opacity; 
     transform: none !important; 
-    transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1) !important;
+    transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1), top 0.9s cubic-bezier(0.65, 0, 0.35, 1), translate 0.9s cubic-bezier(0.65, 0, 0.35, 1) !important;
   }
   body[data-theme="light"] .liquid-bg .blob1 { border: 2px solid rgba(200, 225, 240, 0.7); animation: light1Mist 90s ease-in-out infinite !important; } 
   body[data-theme="light"] .liquid-bg .blob2 { border: 2px solid rgba(255, 220, 180, 0.7); animation: light2Mist 90s ease-in-out infinite !important; } 
@@ -2421,9 +2425,9 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
     }
   }
 
-  /* 7. 流畅模式（低端机自动启用 / 也可手动关闭"灯光流动"）
+  /* 7. 静止灯光（外观 → 灯光流动 关）
         灯光停在当前构图不再漂流，颜色和柔和度完全保留，
-        只是不再每帧动 —— 视觉上依然是同一片柔光。 */
+        只是不再动 —— 视觉上依然是同一片柔光。 */
   body.lite .liquid-bg span {
     animation: none !important;
     opacity: 0.74;                       /* 约等于漂流动画的亮度中值，反而更柔和 */
@@ -2825,10 +2829,15 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   var LIGHT_TOGGLE_KEY = 'haoju_light_toggle';
   var ANIM_PAUSE_KEY = 'haoju_anim_pause';
   var SMOOTH_KEY = 'haoju_smooth';          // 用户手动选择：'1' 流动 / '0' 静止
-  var LITE_AUTO_KEY = 'haoju_lite_auto';    // 自动判定的降级结果
   var smoothChoice = null;                  // null = 还没手动选过
   var smoothEnabled = true;
-  var perfProbeDone = false;
+
+  // 换灯位用 translate 做位移：纯合成动画，慢也不会卡
+  function detectTranslateSupport() {
+    var ok = false;
+    try { ok = !!(window.CSS && window.CSS.supports && window.CSS.supports('translate', '0px')); } catch (e) {}
+    if (ok) document.body.classList.add('can-translate');
+  }
   
   var AUTO_SWITCH_KEY = 'haoju_auto_switch';
   var AUTO_SWITCH_TIME_KEY = 'haoju_auto_switch_time';
@@ -3082,9 +3091,9 @@ function calcFontSize(text) {
     if (idx === lastLayoutIndex) idx = (idx + 1) % LIGHT_LAYOUTS.length;
     lastLayoutIndex = idx;
     var slots = shuffle(LIGHT_LAYOUTS[idx].slice());
-    bg.style.setProperty('--b1x', slots[0].x + '%'); bg.style.setProperty('--b1y', slots[0].y + '%');
-    bg.style.setProperty('--b2x', slots[1].x + '%'); bg.style.setProperty('--b2y', slots[1].y + '%');
-    bg.style.setProperty('--b3x', slots[2].x + '%'); bg.style.setProperty('--b3y', slots[2].y + '%');
+    bg.style.setProperty('--b1x', slots[0].x + 'vw'); bg.style.setProperty('--b1y', slots[0].y + 'vh');
+    bg.style.setProperty('--b2x', slots[1].x + 'vw'); bg.style.setProperty('--b2y', slots[1].y + 'vh');
+    bg.style.setProperty('--b3x', slots[2].x + 'vw'); bg.style.setProperty('--b3y', slots[2].y + 'vh');
   }
   function triggerLightShift() {
     var now = Date.now();
@@ -3190,50 +3199,18 @@ function calcFontSize(text) {
   function loadSmoothMode() {
     var saved = null;
     try { saved = localStorage.getItem(SMOOTH_KEY); } catch (e) {}
+    // 早期版本会自动把灯光冻结住，这里清掉那个残留标记，恢复"以慢为主"的漂移
+    try { localStorage.removeItem('haoju_lite_auto'); } catch (e) {}
     if (saved === '0' || saved === '1') {
       smoothChoice = (saved === '1');
       applySmoothMode(smoothChoice, false);
       return;
     }
-    var autoLite = null;
-    try { autoLite = localStorage.getItem(LITE_AUTO_KEY); } catch (e) {}
-    applySmoothMode(autoLite !== '1', false);
+    applySmoothMode(true, false);
   }
   function toggleSmoothMode() {
     smoothChoice = !smoothEnabled;
-    try { localStorage.removeItem(LITE_AUTO_KEY); } catch (e) {}
     applySmoothMode(smoothChoice, true);
-  }
-  function enableAutoLite() {
-    try { localStorage.setItem(LITE_AUTO_KEY, '1'); } catch (e) {}
-    applySmoothMode(false, false);
-  }
-  // 跑满 2.5 秒，看这台设备是不是真的吃力；只在没手动选过时生效
-  function probeSmoothMode() {
-    if (perfProbeDone) return;
-    if (smoothChoice !== null || !smoothEnabled || document.hidden) return;
-    perfProbeDone = true;
-    try {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        enableAutoLite();
-        return;
-      }
-    } catch (e) {}
-    var frames = 0, slow = 0, start = 0, last = 0;
-    function step(ts) {
-      if (!start) { start = ts; last = ts; }
-      else {
-        var d = ts - last; last = ts; frames++;
-        if (d > 32) slow++;
-      }
-      if (ts - start < 2500) {
-        requestAnimationFrame(step);
-      } else if (frames > 20 && smoothChoice === null && smoothEnabled && (slow / frames) > 0.3) {
-        enableAutoLite();   // 明显掉帧才降级，画面构图不变，只是灯光不再漂
-      }
-    }
-    // 等入场那一下（换灯位）过去再取样，别把过场动画算进去
-    setTimeout(function () { requestAnimationFrame(step); }, 1000);
   }
 
   // === 自动换句逻辑 ===
@@ -5115,10 +5092,10 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
     // 产生 -3 到 3 之间的随机轻微位移
     var move = function() { return (Math.random() * 6 - 3); };
     
-    // 重新赋值，触发 CSS 的 0.9s 平滑过渡
-    bg.style.setProperty('--b1x', (b1x + move()) + '%'); bg.style.setProperty('--b1y', (b1y + move()) + '%');
-    bg.style.setProperty('--b2x', (b2x + move()) + '%'); bg.style.setProperty('--b2y', (b2y + move()) + '%');
-    bg.style.setProperty('--b3x', (b3x + move()) + '%'); bg.style.setProperty('--b3y', (b3y + move()) + '%');
+    // 重新赋值，触发 CSS 的平滑过渡（单位用 vw/vh，配合 translate 做纯合成位移）
+    bg.style.setProperty('--b1x', (b1x + move()) + 'vw'); bg.style.setProperty('--b1y', (b1y + move()) + 'vh');
+    bg.style.setProperty('--b2x', (b2x + move()) + 'vw'); bg.style.setProperty('--b2y', (b2y + move()) + 'vh');
+    bg.style.setProperty('--b3x', (b3x + move()) + 'vw'); bg.style.setProperty('--b3y', (b3y + move()) + 'vh');
   }
 
   function closeStage() {
@@ -5151,9 +5128,6 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
       // 触发深色模式入场微动效
       triggerEntryShift(); 
-
-      // 引导结束后开始测帧率，吃力的话自动切到"灯光静止"
-      probeSmoothMode();
     }, 1700);
   }
 
@@ -5262,6 +5236,8 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
 
   function init() {
     window.history.replaceState({ page: 'home' }, '');
+
+    detectTranslateSupport();
 
     loadAppIcon();
     loadQuotes(); loadTheme(); loadLightToggle(); loadSmoothMode(); loadAutoSwitch();loadRandomStart(); 
