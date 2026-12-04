@@ -230,11 +230,18 @@
   .dropdown hr { border: none; border-top: 1px solid #333; margin: 6px 0; position: relative; z-index: 1; }
 
   /* ===== 列表页 (页面2) ===== */
-  #list { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; padding: 0 40px 140px; }
-  #list::-webkit-scrollbar { width: 3px; }
-  #list::-webkit-scrollbar-track { background: transparent; }
-  #list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
-  #list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+  /* 页面本身不再滚动：顶栏浮在上层，内容在 .list-scroll 里滚，顶部用 mask 淡出 */
+  #list { flex: 1; position: relative; overflow: hidden; padding: 0; }
+  .list-scroll {
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+    padding: 76px 40px 140px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 76px);
+            mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 76px);
+  }
+  .list-scroll::-webkit-scrollbar { width: 3px; }
+  .list-scroll::-webkit-scrollbar-track { background: transparent; }
+  .list-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+  .list-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
 
   .back-arrow { position: absolute; left: 40px; top: 25px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; outline: none; color: #bbb; font-size: 28px; line-height: 1; cursor: pointer; border-radius: 8px; padding: 0; transition: color 0.2s, background 0.2s, transform 0.12s ease; z-index: 30; }
   .back-arrow:hover { color: #fff; background: rgba(255,255,255,0.06); }
@@ -298,10 +305,16 @@
   .backup-tip button.close-btn { background: transparent; padding: 8px; font-size: 16px; color: #888; }
 
   /* ===== 页面3：书架 ===== */
-  #shelf { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; padding: 0 40px 40px; }
-  #shelf::-webkit-scrollbar { width: 3px; }
-  #shelf::-webkit-scrollbar-track { background: transparent; }
-  #shelf::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+  #shelf { flex: 1; position: relative; overflow: hidden; padding: 0; }
+  .shelf-scroll {
+    position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+    padding: 76px 40px 40px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 76px);
+            mask-image: linear-gradient(to bottom, transparent 0, transparent 46px, #000 76px);
+  }
+  .shelf-scroll::-webkit-scrollbar { width: 3px; }
+  .shelf-scroll::-webkit-scrollbar-track { background: transparent; }
+  .shelf-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
   
   #shelfTopBar .top-bar-inner { max-width: 580px; }
   
@@ -1896,44 +1909,24 @@ body[data-theme="light"] .dropdown {
   }
 
 /* ===== 新顶栏 ===== */
+/* 顶栏改为"浮在滚动层上方"：不再自己画背景，内容由下方滚动层的 mask 淡出 */
 .tb-topbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 -40px; /* 👈 关键：抵消父容器的 40px 内边距，让顶栏全宽 */
-  padding: 10px 16px; /* 👈 按钮距离屏幕边缘只留 16px，点触极其自然 */
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  width: calc(100% + 80px); /* 配合 margin 撑满全宽 */
-  background: transparent; /* 容器本身透明 */
-}
-
-/* 全屏渐变毛玻璃层 */
-.tb-topbar::before {
-  content: '';
   position: absolute;
-  top: 0; 
-  left: -100vw; 
-  right: -100vw; 
-  bottom: -40px; /* 👈 1. 从 -15px 拉回 -40px，给渐变留出足够的空间 */
-  z-index: -1;
-  pointer-events: none;
-  
-  background: rgba(26, 26, 26, 0.15); /* 👈 2. 降低一点底色透明度，减轻边缘的厚重感 */
-  
-  /* 适度模糊，数值太大也会导致边缘硬化 */
-  -webkit-backdrop-filter: blur(16px); 
-  backdrop-filter: blur(16px);
-  
-  /* 👈 3. 关键：用三个节点代替两段式。前 30% 保持模糊，后 70% 完全化开 */
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0) 100%);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0) 100%);
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px;
+  z-index: 25;
+  background: transparent;
 }
 
-/* 晨雾模式（浅色） */
-body[data-theme="light"] .tb-topbar::before {
-  background: rgba(249, 249, 247, 0.2); /* 降低透明度，让白色边缘不刺眼 */
+/* 深色主题下顶栏没有底衬，图标补一点投影保证可读 */
+body:not([data-theme="light"]) .tb-topbar .tb-back,
+body:not([data-theme="light"]) .tb-topbar .tb-icon-btn {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
 }
 
 .tb-topbar .tb-back {
@@ -2366,7 +2359,7 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
 
   /* 2. 关掉压在动画背景上的毛玻璃，改回纯色半透明 */
   .quote-item, .book-card, .tag-filter-btn, .tag-filter-panel, .top-bar input,
-  .list-add-btn, .shelf-sort-btn, .tb-search-wrap, .tb-topbar::before,
+  .list-add-btn, .shelf-sort-btn, .tb-search-wrap,
   .batch-bar, .merge-bar, .share-mask, .guide-overlay, .book-modal-content,
   .book-modal-list .quote-item {
     -webkit-backdrop-filter: none !important;
@@ -2390,8 +2383,6 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   .top-bar input, .list-add-btn, .shelf-sort-btn, .tag-filter-btn { background: rgba(32, 32, 32, 0.62); }
   .tag-filter-panel { background: rgba(30, 30, 30, 0.94); }
   .tb-search-wrap { background: rgba(30, 30, 30, 0.82); }
-  .tb-topbar::before { background: rgba(26, 26, 26, 0.62); }
-  body[data-theme="light"] .tb-topbar::before { background: rgba(249, 249, 247, 0.72); }
   .batch-bar, .merge-bar { background: rgba(30, 30, 30, 0.94); }
   body[data-theme="light"] .batch-bar,
   body[data-theme="light"] .merge-bar { background: rgba(252, 252, 250, 0.95); }
@@ -2432,6 +2423,146 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   body.lite .left-arrow,
   body.lite .right-arrow,
   body.lite .guide-center-pulse { animation: none !important; }
+
+  /* =====================================================================
+     第三轮优化（2026-12-04）
+     ① 顶栏渐进模糊  ② 小屏书籍详情全屏化  ③ 手机端统一 16px 栅格
+     ④ 批量/合并模式状态披露  ⑤ 补齐缺失的按压反馈
+     ===================================================================== */
+
+  /* ---------- ① 列表 / 书架顶栏：内容渐隐（无遮罩、无模糊） ----------
+     顶栏不再画任何底色，卡片在 .list-scroll 顶部由 mask 淡出，
+     所以顶部只会看到"文字消失进背景"，没有色带、没有雾。 */
+
+  /* ---------- ⑥ 滚动条：跟随主题，不再露出系统白色滚动条 ---------- */
+  :root {
+    --sb-thumb: rgba(255, 255, 255, 0.20);
+    --sb-thumb-hover: rgba(255, 255, 255, 0.36);
+  }
+  body[data-theme="light"] {
+    --sb-thumb: rgba(0, 0, 0, 0.18);
+    --sb-thumb-hover: rgba(0, 0, 0, 0.32);
+  }
+  .tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+  .modal-content, #quoteDisplay {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
+  :is(.tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+      .modal-content, #quoteDisplay)::-webkit-scrollbar { width: 4px; height: 4px; }
+  :is(.tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+      .modal-content, #quoteDisplay)::-webkit-scrollbar-track { background: transparent; }
+  :is(.tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+      .modal-content, #quoteDisplay)::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border-radius: 999px;
+  }
+  :is(.tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+      .modal-content, #quoteDisplay)::-webkit-scrollbar-thumb:hover {
+    background: var(--sb-thumb-hover);
+  }
+  :is(.tb-drawer, .tb-drawer-tags, .tag-filter-panel, .global-search-results,
+      .modal-content, #quoteDisplay)::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+  /* 列表 / 书架原有的细滚动条也改成跟随主题（晨雾下不再白到看不见） */
+  .list-scroll::-webkit-scrollbar-thumb, .shelf-scroll::-webkit-scrollbar-thumb { background: var(--sb-thumb); }
+  .list-scroll::-webkit-scrollbar-thumb:hover, .shelf-scroll::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
+
+  /* ---------- ④ 模式状态披露（批量 / 合并） ---------- */
+  .tb-mode-title {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    color: #e8e8e8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #list.batch-mode .tb-mode-title,
+  #shelf.merge-mode .tb-mode-title { display: block; }
+  #list.batch-mode .tb-search-wrap,
+  #list.batch-mode .tb-icon-btn,
+  #shelf.merge-mode .tb-search-wrap,
+  #shelf.merge-mode .tb-icon-btn { display: none !important; }
+  body[data-theme="light"] .tb-mode-title { color: #333; }
+
+  /* 顶栏主操作「+」：用主题色，一眼能找到 */
+  .tb-add-btn { color: var(--accent-text); }
+
+  /* ---------- ⑤ 补齐按压反馈 ---------- */
+  .theme-dot { transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease; }
+  .theme-dot:active { transform: scale(0.82); opacity: 0.7; }
+  .search-res-item { transition: background 0.15s ease, transform 0.12s ease; }
+  .search-res-item:active { background: rgba(255, 255, 255, 0.12); transform: scale(0.99); }
+  #list.batch-mode .quote-item:active { transform: scale(0.99); }
+  .book-modal-list { overscroll-behavior: contain; }
+
+  /* ---------- ②③ 手机端：书籍详情全屏 + 16px 栅格 ---------- */
+  @media (max-width: 768px) {
+
+    /* 页面栅距：内容与顶栏统一对齐到 16px */
+    .list-scroll { padding: 76px 16px 120px; }
+    .shelf-scroll { padding: 76px 16px 32px; }
+
+    /* 详情页占满整屏，从底部滑入 */
+    body .book-modal-content {
+      width: 100% !important;
+      max-width: none !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #1a1a1a !important;
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.28s ease !important;
+    }
+    html body[data-theme="light"] .book-modal-content {
+      background: #f9f9f7 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .book-modal-mask.show .book-modal-content { transform: translateY(0); }
+    .book-modal-mask { transition: opacity 0.24s ease, visibility 0.34s ease; }
+
+    /* 头部压缩成三行：返回 / 书名 / 句数 */
+    body .book-modal-left {
+      padding: calc(6px + env(safe-area-inset-top)) 16px 8px !important;
+    }
+    body .book-modal-back {
+      position: static !important;
+      top: auto !important;
+      left: auto !important;
+      margin: 0 0 2px -8px !important;
+      padding: 6px 8px !important;
+      font-size: 14px !important;
+      border-radius: 8px !important;
+    }
+    body .book-modal-title {
+      margin-top: 0 !important;
+      margin-bottom: 2px !important;
+      font-size: 22px !important;
+      line-height: 1.35 !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    body .book-modal-count { font-size: 12px !important; }
+
+    .book-modal-top-bar { padding: 2px 16px 10px !important; gap: 8px !important; }
+    .book-modal-list {
+      min-height: 0 !important;
+      padding: 0 16px calc(20px + env(safe-area-inset-bottom)) !important;
+    }
+    .book-modal-right { min-height: 0 !important; }
+    body .book-modal-list .quote-item {
+      padding: 18px !important;
+      border-radius: 14px !important;
+      margin-bottom: 12px !important;
+    }
+  }
 
 </style>
 </head>
@@ -2624,6 +2755,7 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   </div>
   <div class="tb-topbar" id="listTopBar">
     <button class="tb-back" id="btnBackHome" aria-label="返回">‹</button>
+    <div class="tb-mode-title" id="listModeTitle"></div>
     <div class="tb-search-wrap" id="listSearchWrap">
       <svg class="tb-search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <input type="text" id="searchInput" placeholder="搜索句子...">
@@ -2632,13 +2764,18 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
       <button class="tb-icon-btn" id="btnListSearch" aria-label="搜索">
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </button>
+      <button class="tb-icon-btn tb-add-btn" id="btnListAdd" aria-label="添加句子">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
       <button class="tb-icon-btn" id="btnListMenu" aria-label="收纳">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg>
       </button>
       <button class="tb-text-btn" id="btnListSearchCancel">取消</button>
     </div>
   </div>
-  <div id="quoteList"></div>
+  <div class="list-scroll" id="listScroll">
+    <div id="quoteList"></div>
+  </div>
   <input type="file" id="importFile" accept=".json" style="display:none;">
   <div class="batch-bar" id="batchBar">
     <button class="merge-btn-cancel" id="btnBatchCancel">取消</button>
@@ -2652,6 +2789,7 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
 <div id="shelf" class="screen">
   <div class="tb-topbar" id="shelfTopBar">
     <button class="tb-back" id="btnShelfBack" aria-label="返回">‹</button>
+    <div class="tb-mode-title" id="shelfModeTitle"></div>
     <div class="tb-search-wrap" id="shelfSearchWrap">
       <svg class="tb-search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <input type="text" id="shelfSearchInput" placeholder="搜索句子或书名...">
@@ -2659,6 +2797,9 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
     <div class="tb-actions">
       <button class="tb-icon-btn" id="btnShelfSearch" aria-label="搜索">
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </button>
+      <button class="tb-icon-btn tb-add-btn" id="btnShelfAdd" aria-label="添加句子">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       </button>
       <button class="tb-icon-btn" id="btnShelfMenu" aria-label="收纳">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle></svg>
@@ -2669,8 +2810,9 @@ body[data-theme="light"] .icon-pick-btn:hover { background: rgba(0,0,0,0.06); }
   
   <div class="global-search-results" id="globalSearchResults"></div>
 
-  <div class="shelf-grid" id="shelfGrid"></div>
-
+  <div class="shelf-scroll" id="shelfScroll">
+    <div class="shelf-grid" id="shelfGrid"></div>
+  </div>
   <div class="merge-bar" id="mergeBar">
     <button class="merge-btn-cancel" id="btnMergeCancel">取消</button>
     <button class="merge-btn-cancel" id="btnShelfSelectAll">全选</button>
@@ -3460,7 +3602,7 @@ if (!q) {
       else msg = '没有匹配的句子';
       listEl.innerHTML = '<div class="empty">' + msg + '</div>'; return;
     }
-    var scroller = $('list');
+    var scroller = $('listScroll');
     var keepScroll = (scroller && listEl.offsetParent !== null) ? scroller.scrollTop : 0;
     feedReset(feed, items);
     feedMore(feed);
@@ -3518,8 +3660,8 @@ if (!q) {
       '</div>';
     });
     grid.innerHTML = html;
-    if (shelfMergeMode) grid.parentElement.classList.add('merge-mode');
-    else grid.parentElement.classList.remove('merge-mode');
+    if (shelfMergeMode) $('shelf').classList.add('merge-mode');
+    else $('shelf').classList.remove('merge-mode');
   }
 
   function toggleShelfMergeMode(force) {
@@ -3529,6 +3671,7 @@ if (!q) {
     if (shelfMergeMode) shelfEl.classList.add('merge-mode');
     else shelfEl.classList.remove('merge-mode');
     renderShelf();
+    updateMergeTitle();
   }
 
   function bindShelfEvents() {
@@ -3557,6 +3700,7 @@ if (!q) {
       if (shelfMergeMode) {
         if (shelfSelectedBooks.has(source)) { shelfSelectedBooks.delete(source); card.classList.remove('selected'); }
         else { shelfSelectedBooks.add(source); card.classList.add('selected'); }
+        updateMergeTitle();
         return;
       }
       card.classList.add('pulled');
@@ -4071,6 +4215,9 @@ if (!q) {
       if ($('tbDrawer').classList.contains('open') && drawerSource === 'shelf') closeDrawer();
       else openDrawer('shelf');
     });
+    // 顶栏主操作：新增句子（两页都放同一个位置，形成肌肉记忆）
+    $('btnListAdd').addEventListener('click', function(e) { e.stopPropagation(); openModal(null); });
+    $('btnShelfAdd').addEventListener('click', function(e) { e.stopPropagation(); openModal(null); });
 
     $('searchInput').addEventListener('input', function() {
       var v = this.value;
@@ -4132,10 +4279,21 @@ if (!q) {
     $('shelfSearchInput').value = '';
     $('globalSearchResults').classList.remove('show');
   }
+  // 顶栏的模式标题：让用户随时知道"我在哪个模式里、退出去哪"
+  function updateBatchTitle() {
+    var el = $('listModeTitle');
+    if (el) el.textContent = '批量管理 · 已选 ' + batchSelected.size + ' 条';
+  }
+  function updateMergeTitle() {
+    var el = $('shelfModeTitle');
+    if (el) el.textContent = '合并书籍 · 已选 ' + shelfSelectedBooks.size + ' 本';
+  }
+
   function enterBatchMode() {
     batchMode = true;
     $('list').classList.add('batch-mode');
     $('btnBatchSelectAll').textContent = '全选';
+    updateBatchTitle();
   }
   function exitBatchMode() {
     batchMode = false;
@@ -4450,13 +4608,11 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
   }
 
   function bindListScroll() {
-    var listEl = $('list'), topBar = $('listTopBar'), shelfEl = $('shelf'), shelfTopBar = $('shelfTopBar');
-    if (listEl && topBar) listEl.addEventListener('scroll', function () {
-      if (listEl.scrollTop > 20) topBar.classList.add('scrolled'); else topBar.classList.remove('scrolled');
+    var listEl = $('listScroll');
+    if (listEl) listEl.addEventListener('scroll', function () {
       // 快滚到底了，就悄悄续上下一批，滚动条感觉不到
       feedMaybeMore(getFeed('list'), listEl);
     }, { passive: true });
-    if (shelfEl && shelfTopBar) shelfEl.addEventListener('scroll', function () { if (shelfEl.scrollTop > 20) shelfTopBar.classList.add('scrolled'); else shelfTopBar.classList.remove('scrolled'); }, { passive: true });
     var bookListEl = $('bookModalList');
     if (bookListEl) bookListEl.addEventListener('scroll', function () {
       feedMaybeMore(getFeed('book'), bookListEl);
@@ -4897,6 +5053,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
         if (batchSelected.has(items[j].getAttribute('data-qid'))) items[j].classList.add('selected');
         else items[j].classList.remove('selected');
       }
+      updateBatchTitle();
     });
 
     $('btnBatchDelete').addEventListener('click', function () {
@@ -4928,6 +5085,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
         if (shelfSelectedBooks.has(cards[j].getAttribute('data-source'))) cards[j].classList.add('selected');
         else cards[j].classList.remove('selected');
       }
+      updateMergeTitle();
     });
 
     function handleQuoteListClick(e, isInModal) {
@@ -4937,6 +5095,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
           var qid = item.getAttribute('data-qid');
           if (batchSelected.has(qid)) { batchSelected.delete(qid); item.classList.remove('selected'); }
           else { batchSelected.add(qid); item.classList.add('selected'); }
+          updateBatchTitle();
         }
         return;
       }
@@ -5257,6 +5416,7 @@ function applyStepIndex(idx) { idx = Math.max(0, Math.min(2, idx)); localStorage
   <div class="tb-drawer-inner" id="tbDrawerInner">
     
     <div class="tb-drawer-page active" data-page="main">
+      <div class="tb-drawer-page-title">收纳</div>
       <button class="tb-drawer-item" data-action="add">添加句子</button>
       <button class="tb-drawer-item tb-drawer-only-list" data-action="tag-filter">
         <span>标签筛选</span>
